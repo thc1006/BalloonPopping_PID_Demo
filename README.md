@@ -1,54 +1,41 @@
-# BalloonPopping_PID_Demo
+# BalloonPopping PID Demo
 
-A fixed 16:9 desktop-style static frontend for the Balloon Popping Challenge workshop.
-It is designed for a live PI → PID demonstration and can be deployed directly to GitHub Pages.
+一個「按一個按鈕就懂」的單頁教學示範，說明火箭 Roll 軸控制裡 **為什麼只有 P 不夠、要加 I、要加 D**。可直接部署到 GitHub Pages，離線可用。
 
-## What is included
+## 教學重點
 
-- `site/index.html` — interactive Control Lab with configurable P / PI / PID gains
-- `site/compare.html` — synchronized PI and PID replay
-- `site/guide.html` — presentation runbook, shortcuts, and backup videos
-- `site/assets/app.css` — fixed 16:9 desktop application UI
-- `site/assets/app.js` — browser-only one-axis Roll teaching simulation
-- `.github/workflows/pages.yml` — GitHub Pages deployment workflow
+同一支被側風吹歪 12° 的火箭要轉回 0°，只換控制器：
 
-## Run locally
+- **P**：出力正比於現在的偏差。側風一直在，偏差一小力氣就小 → **卡在 4.6° 回不到目標**（穩態誤差）。
+- **PD**：加了 D 只是把晃動壓下來，**一樣卡在 4.6°**——證明少了 I 就補不回來。
+- **PI**：I 把長期偏差補回來、回到 0°，但會**衝過頭**。
+- **PID**：再加 D 提前煞車，**又快又穩**剛好停在 0°。
+
+按 P → PI → PID 三個按鈕，就能一路看懂。
+
+## 檔案
+
+- `site/index.html` — 單頁示範（互動選控制器 + 原理 + 自己玩沙盒 + 講者腳本）
+- `site/assets/app.css` — 深色主題（沿用 BalloonPopping 環境配色），RWD
+- `site/assets/app.js` — 純瀏覽器的一軸 Roll 模擬與火箭場景
+- `site/compare.html`、`site/guide.html` — 舊網址，會自動導向單頁對應段落
+- `.github/workflows/pages.yml` — GitHub Pages 部署
+
+## 本機執行
 
 ```bash
 cd site
 python -m http.server 4173
 ```
 
-Open:
+開啟 <http://localhost:4173/>。下載後不需要任何套件、伺服器或網路連線。
 
-```text
-http://localhost:4173/
-```
+## 部署到 GitHub Pages
 
-No Python packages, Node.js packages, API server, database, or network connection are required after downloading the project.
+1. 把整個專案推到 GitHub repo 的 `main` 分支。
+2. 開 `Settings → Pages`，Source 選 `GitHub Actions`。
+3. 內建的 workflow 會部署 `site/` 目錄。
 
-## Deploy to GitHub Pages
+## 範圍說明
 
-1. Push this entire directory to the `main` branch of a GitHub repository.
-2. Open `Settings → Pages`.
-3. Select `GitHub Actions` as the publishing source.
-4. The included workflow deploys the `site/` directory.
-
-## Live demo sequence
-
-1. Select **PI** and play the run.
-2. Show that the integral term removes persistent error but can create overshoot.
-3. Select **PID**. The default changes only `Kd` from `0` to `6`.
-4. Open the **PI / PID Compare** page and play both runs together.
-5. Use the MP4 files in `site/assets/` only as presentation fallback.
-
-## Important scope note
-
-This is a one-axis Roll teaching model for explaining P, I, and D. It is not the official six-degree-of-freedom competition simulator and its teaching score is not a competition score.
-
-Default control limits displayed in the UI:
-
-- TVC: ±15°
-- TVC slew: 60°/s
-- Roll: ±10 N·m
-- Roll torque slew: 20 N·m/s
+這是解釋 P、I、D 差異用的**一軸 Roll 教學模型**，不是正式競賽的六自由度模擬，教學分數也不是競賽分數。Demo 中顯示的動作限制：TVC ±15° / 60°/s，Roll ±10 N·m / 20 N·m/s。

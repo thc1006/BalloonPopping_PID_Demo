@@ -2,50 +2,17 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content="Synchronized PI and PID rocket control comparison" />
-  <title>PI / PID Comparison · Balloon Popping Control Lab</title>
-  <link rel="stylesheet" href="./assets/app.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="0; url=./index.html#try" />
+  <title>已整合到單頁示範</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: linear-gradient(162deg, #0a0e14, #121c2a 48%, #0f1419);
+      color: #eef3fa; font-family: "Segoe UI", "Noto Sans TC", system-ui, sans-serif; text-align: center; padding: 2rem; }
+    a { color: #6eb5ff; }
+  </style>
 </head>
-<body data-page="compare">
-  <div class="screen-stage">
-    <div class="app-frame">
-      <header class="app-header">
-        <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M25 4c8 4 13 12 13 21l-8 8H18l-8-8C10 16 16 8 25 4Z" fill="currentColor"/><circle cx="24" cy="18" r="5" fill="#0f1419"/><path d="m16 31-6 8 10-3m12-5 6 8-10-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 36h8l-4 8-4-8Z" fill="#f4b860"/></svg></span><span class="brand-copy"><b>Balloon Popping Control Lab</b><small data-i18n="brand_subtitle">PI / PID 火箭控制示範工作台</small></span></a>
-        <nav class="top-nav" aria-label="Main navigation"><a class="nav-link" href="./index.html" data-i18n="nav_lab">控制實驗室</a><a class="nav-link is-active" href="./compare.html" data-i18n="nav_compare">PI / PID 比較</a><a class="nav-link" href="./guide.html" data-i18n="nav_guide">Demo 指南</a></nav>
-        <div class="header-actions"><span class="connection-chip"><i></i><span data-i18n="offline_ready">離線可用</span></span><button id="btn-language" class="small-button" type="button">EN</button><button id="btn-fullscreen" class="square-button" type="button" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-      </header>
-
-      <main class="compare-page">
-        <header class="page-titlebar">
-          <div><small>SYNCHRONIZED COMPARISON</small><h1 data-i18n="compare_page_title">PI 與 PID 同步比較</h1><p data-i18n="compare_page_copy">同一支火箭、同一個擾動、同一組 Kp 與 Ki；右側只加入 Kd = 6。</p></div>
-          <div class="comparison-controls"><button id="compare-restart" class="secondary-button" type="button" data-i18n="restart">重新開始</button><button id="compare-play" class="primary-button" type="button"><span>▶</span><span data-i18n="play">播放</span></button><label class="select-field"><span data-i18n="speed">速度</span><select id="compare-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
-        </header>
-
-        <section class="dual-replay">
-          <article class="comparison-card pi-side">
-            <header><div><span class="compare-badge">PI</span><b data-i18n="pi_compare_caption">I 消除固定偏差，但記憶可能讓火箭衝過 0°</b></div><strong id="pi-live-angle">+12.00°</strong></header>
-            <canvas id="pi-canvas" width="900" height="510"></canvas>
-            <div class="comparison-metrics"><span><small data-i18n="final_error">最終誤差</small><b id="pi-final">—</b></span><span><small data-i18n="overshoot">越過目標</small><b id="pi-over">—</b></span><span><small data-i18n="settling_time">安定時間</small><b id="pi-settle">—</b></span><span><small data-i18n="saturation_ratio">碰到輸出上限</small><b id="pi-sat">—</b></span></div>
-          </article>
-          <div class="versus-mark"><span>VS</span><small data-i18n="only_d_changes">只改 D</small></div>
-          <article class="comparison-card pid-side">
-            <header><div><span class="compare-badge success">PID</span><b data-i18n="pid_compare_caption">D 看見接近速度，在越過目標以前先煞車</b></div><strong id="pid-live-angle">+12.00°</strong></header>
-            <canvas id="pid-canvas" width="900" height="510"></canvas>
-            <div class="comparison-metrics"><span><small data-i18n="final_error">最終誤差</small><b id="pid-final">—</b></span><span><small data-i18n="overshoot">越過目標</small><b id="pid-over">—</b></span><span><small data-i18n="settling_time">安定時間</small><b id="pid-settle">—</b></span><span><small data-i18n="saturation_ratio">碰到輸出上限</small><b id="pid-sat">—</b></span></div>
-          </article>
-        </section>
-
-        <section class="comparison-data">
-          <article class="comparison-chart-card"><header><b data-i18n="angle_chart">Roll 角度對時間</b><span><i class="legend-pi"></i>PI <i class="legend-pid"></i>PID <i class="line-target"></i><span data-i18n="target_zero">目標 0°</span></span></header><canvas id="compare-angle-chart" width="1500" height="230"></canvas></article>
-          <article class="comparison-explanation"><div><span class="letter p">P</span><p><b data-i18n="p_now">看現在</b><small data-i18n="p_now_copy">誤差越大，立即修正越大。</small></p></div><div><span class="letter i">I</span><p><b data-i18n="i_past">記過去</b><small data-i18n="i_past_copy">累積固定偏差，建立持續反向力矩。</small></p></div><div><span class="letter d">D</span><p><b data-i18n="d_trend">看趨勢</b><small data-i18n="d_trend_copy">接近太快就提前收力，增加阻尼。</small></p></div></article>
-        </section>
-      </main>
-
-      <footer class="app-footer"><div class="timeline-controls compare-timeline-controls"><button id="compare-step-back" class="square-button tiny" type="button">◀</button><input id="compare-timeline" type="range" min="0" max="1500" value="0"><button id="compare-step-forward" class="square-button tiny" type="button">▶</button></div><span><b id="compare-time-current">0.00 s</b> / <span id="compare-time-total">15.00 s</span></span><span class="footer-divider"></span><span data-i18n="official_notice">Teaching model · not an official competition score</span><span class="footer-spacer"></span><a class="footer-link" href="./index.html" data-i18n="back_to_lab">返回控制實驗室</a></footer>
-    </div>
-  </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./assets/app.js"></script>
+<body>
+  <p>PI / PID 比較已整合進單頁示範。<br>若未自動跳轉，請點 <a href="./index.html#try">開啟互動示範</a>。</p>
 </body>
 </html>

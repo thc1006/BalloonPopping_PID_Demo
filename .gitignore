@@ -1,0 +1,11 @@
+# Playwright MCP scratch output
+.playwright-mcp/
+
+# Local render screenshots (not part of the deployed site)
+/dash-*.png
+/render-*.png
+/real-rocket-*.png
+/icon-check.png
+
+# Local Claude Code settings
+.claude/settings.local.json
