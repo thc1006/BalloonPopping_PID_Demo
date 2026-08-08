@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Balloon Popping Challenge PI/PID 16:9 desktop control demo" />
+  <title>Balloon Popping Control Lab</title>
+  <link rel="stylesheet" href="./assets/app.css" />
+</head>
+<body data-page="lab">
+  <div class="screen-stage">
+    <div class="app-frame">
+      <header class="app-header">
+        <a class="brand" href="./index.html" aria-label="Balloon Popping Control Lab home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M25 4c8 4 13 12 13 21l-8 8H18l-8-8C10 16 16 8 25 4Z" fill="currentColor"/><circle cx="24" cy="18" r="5" fill="#0f1419"/><path d="m16 31-6 8 10-3m12-5 6 8-10-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 36h8l-4 8-4-8Z" fill="#f4b860"/></svg>
+          </span>
+          <span class="brand-copy"><b>Balloon Popping Control Lab</b><small data-i18n="brand_subtitle">PI / PID 火箭控制示範工作台</small></span>
+        </a>
+
+        <nav class="top-nav" aria-label="Main navigation">
+          <a class="nav-link is-active" href="./index.html" data-i18n="nav_lab">控制實驗室</a>
+          <a class="nav-link" href="./compare.html" data-i18n="nav_compare">PI / PID 比較</a>
+          <a class="nav-link" href="./guide.html" data-i18n="nav_guide">Demo 指南</a>
+        </nav>
+
+        <div class="header-actions">
+          <span class="connection-chip"><i></i><span data-i18n="offline_ready">離線可用</span></span>
+          <button id="btn-language" class="small-button" type="button">EN</button>
+          <button id="btn-fullscreen" class="square-button" type="button" title="Fullscreen" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="lab-layout">
+        <section class="viewer-column">
+          <div class="viewer-toolbar">
+            <div class="controller-switch" aria-label="Controller preset">
+              <button class="mode-button" data-mode="P" type="button">P</button>
+              <button class="mode-button is-active" data-mode="PI" type="button">PI</button>
+              <button class="mode-button" data-mode="PID" type="button">PID</button>
+            </div>
+            <span id="run-label" class="run-label"><i></i><b>PI</b><span data-i18n="same_rocket">同一支火箭，只改控制器</span></span>
+            <div class="toolbar-spacer"></div>
+            <button id="btn-restart" class="toolbar-button" type="button" data-i18n="restart">重新開始</button>
+            <button id="btn-play" class="primary-button toolbar-primary" type="button"><span class="play-symbol">▶</span><span data-i18n="play">播放</span></button>
+            <label class="select-field"><span data-i18n="speed">速度</span><select id="playback-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+            <button id="btn-screenshot" class="square-button" type="button" title="Screenshot" aria-label="Screenshot">⌁</button>
+            <button id="btn-record" class="record-button" type="button"><i></i><span data-i18n="record">錄製</span></button>
+          </div>
+
+          <div class="viewer-card">
+            <canvas id="scene-canvas" width="1280" height="720" aria-label="Rocket roll control replay"></canvas>
+            <div class="canvas-badges top-left"><span id="canvas-controller" class="badge blue">PI</span><span class="badge" data-i18n="teaching_model">教學模型</span></div>
+            <div class="canvas-badges top-right"><span class="badge">TVC ±<b id="canvas-tvc-limit">15</b>°</span><span class="badge">Roll ±<b id="canvas-roll-limit">10</b> N·m</span></div>
+            <div class="telemetry-overlay">
+              <article><small data-i18n="roll_angle">Roll 角度</small><strong id="telemetry-angle">+12.00°</strong></article>
+              <article><small data-i18n="roll_rate">Roll 角速度</small><strong id="telemetry-rate">0.00°/s</strong></article>
+              <article><small data-i18n="roll_command">Roll 命令</small><strong id="telemetry-command">0.00 N·m</strong></article>
+              <article class="pid-overlay"><small>P / I / D</small><strong id="telemetry-pid">0.0 / 0.0 / 0.0</strong></article>
+            </div>
+          </div>
+
+          <div class="charts-row">
+            <article class="chart-card">
+              <header><div><small>DATA</small><b data-i18n="angle_chart">Roll 角度對時間</b></div><span class="chart-legend"><i class="line-current"></i><b id="angle-chart-label">PI</b><i class="line-target"></i><span data-i18n="target_zero">目標 0°</span></span></header>
+              <canvas id="angle-chart" width="820" height="260"></canvas>
+            </article>
+            <article class="chart-card">
+              <header><div><small>OUTPUT</small><b data-i18n="command_chart">Roll 命令對時間</b></div><span class="chart-legend"><i class="line-limit"></i><span id="command-limit-label">±10 N·m</span></span></header>
+              <canvas id="command-chart" width="820" height="260"></canvas>
+            </article>
+            <article class="metrics-card">
+              <header><small>RESULT</small><b data-i18n="run_metrics">本次數據</b></header>
+              <div class="metric-list">
+                <span><small data-i18n="final_error">最終誤差</small><b id="metric-final">—</b></span>
+                <span><small data-i18n="overshoot">越過目標</small><b id="metric-overshoot">—</b></span>
+                <span><small data-i18n="settling_time">安定時間</small><b id="metric-settle">—</b></span>
+                <span><small data-i18n="saturation_ratio">碰到輸出上限</small><b id="metric-saturation">—</b></span>
+              </div>
+              <div class="teaching-score"><small data-i18n="teaching_score">教學穩定度</small><strong id="metric-score">—</strong><span>/ 100</span></div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="config-panel">
+          <header class="config-header">
+            <div><small>CONFIG</small><h1 data-i18n="config_title">控制器與情境</h1></div>
+            <span id="dirty-badge" class="dirty-badge" data-i18n="saved">已套用</span>
+          </header>
+          <div class="config-tabs" role="tablist">
+            <button class="config-tab is-active" data-config-tab="controller" type="button" data-i18n="controller">控制器</button>
+            <button class="config-tab" data-config-tab="scenario" type="button" data-i18n="scenario">情境</button>
+            <button class="config-tab" data-config-tab="limits" type="button" data-i18n="limits">限制</button>
+            <button class="config-tab" data-config-tab="presets" type="button" data-i18n="presets">範例</button>
+          </div>
+
+          <div class="config-scroll">
+            <section class="config-pane is-active" data-config-pane="controller">
+              <div class="mode-summary"><span id="config-mode-icon">PI</span><div><b id="config-mode-title">PI · Proportional + Integral</b><small id="config-mode-copy" data-i18n="pi_summary">消除固定偏差，但可能衝過目標。</small></div></div>
+
+              <div class="field-group gain-p"><div class="field-label"><label for="input-kp">Kp · Proportional</label><small data-i18n="kp_help">現在偏多少</small></div><div class="range-number"><input id="range-kp" type="range" min="0" max="80" step="0.5" value="25"><input id="input-kp" type="number" min="0" max="80" step="0.5" value="25"></div></div>
+              <div class="field-group gain-i"><div class="field-label"><label for="input-ki">Ki · Integral</label><small data-i18n="ki_help">過去累積多久</small></div><div class="range-number"><input id="range-ki" type="range" min="0" max="25" step="0.25" value="8"><input id="input-ki" type="number" min="0" max="25" step="0.25" value="8"></div></div>
+              <div class="field-group gain-d"><div class="field-label"><label for="input-kd">Kd · Derivative</label><small data-i18n="kd_help">接近目標多快</small></div><div class="range-number"><input id="range-kd" type="range" min="0" max="20" step="0.25" value="0"><input id="input-kd" type="number" min="0" max="20" step="0.25" value="0"></div></div>
+
+              <div class="two-fields">
+                <label class="number-field"><span data-i18n="target_roll">目標 Roll</span><div><input id="input-target-angle" type="number" min="-30" max="30" step="0.5" value="0"><b>deg</b></div></label>
+                <label class="number-field"><span data-i18n="d_filter">D 濾波時間</span><div><input id="input-filter-tau" type="number" min="0" max="1" step="0.01" value="0.05"><b>s</b></div></label>
+              </div>
+              <div class="two-fields">
+                <label class="number-field"><span data-i18n="integral_limit">積分值限制</span><div><input id="input-integral-limit" type="number" min="0.1" max="20" step="0.1" value="3"><b>rad·s</b></div></label>
+                <label class="toggle-field"><span><b data-i18n="anti_windup">積分抗飽和</b><small data-i18n="anti_windup_help">輸出已滿時停止錯誤累積</small></span><input id="toggle-anti-windup" type="checkbox" checked><i></i></label>
+              </div>
+              <div class="info-callout d-callout"><b data-i18n="fair_demo">公平比較方式</b><p data-i18n="fair_demo_copy">先跑 PI，再只把 Kd 從 0 改成 6。Kp、Ki、情境與限制都不變。</p></div>
+            </section>
+
+            <section class="config-pane" data-config-pane="scenario">
+              <div class="scenario-buttons">
+                <button type="button" class="scenario-button" data-scenario="calm"><b data-i18n="calm">無擾動</b><small>0 N·m</small></button>
+                <button type="button" class="scenario-button is-active" data-scenario="wind"><b data-i18n="constant_wind">持續側風</b><small>+2 N·m</small></button>
+                <button type="button" class="scenario-button" data-scenario="strong"><b data-i18n="strong_disturbance">強擾動</b><small>+4 N·m</small></button>
+                <button type="button" class="scenario-button" data-scenario="noise"><b data-i18n="sensor_noise">感測雜訊</b><small>0.12°</small></button>
+              </div>
+              <div class="two-fields">
+                <label class="number-field"><span data-i18n="initial_roll">初始 Roll</span><div><input id="input-initial-angle" type="number" min="-45" max="45" step="0.5" value="12"><b>deg</b></div></label>
+                <label class="number-field"><span data-i18n="duration">模擬長度</span><div><input id="input-duration" type="number" min="3" max="30" step="1" value="15"><b>s</b></div></label>
+              </div>
+              <div class="two-fields">
+                <label class="number-field"><span data-i18n="disturbance">持續擾動</span><div><input id="input-disturbance" type="number" min="-10" max="10" step="0.25" value="2"><b>N·m</b></div></label>
+                <label class="number-field"><span data-i18n="disturbance_start">擾動開始</span><div><input id="input-disturbance-start" type="number" min="0" max="30" step="0.1" value="0.5"><b>s</b></div></label>
+              </div>
+              <div class="two-fields">
+                <label class="number-field"><span data-i18n="inertia">轉動慣量</span><div><input id="input-inertia" type="number" min="0.1" max="30" step="0.1" value="2"><b>kg·m²</b></div></label>
+                <label class="number-field"><span data-i18n="passive_damping">被動阻尼</span><div><input id="input-damping" type="number" min="0" max="20" step="0.1" value="2"><b>N·m·s/rad</b></div></label>
+              </div>
+              <div class="two-fields">
+                <label class="number-field"><span data-i18n="gyro_noise">Gyro 雜訊</span><div><input id="input-noise" type="number" min="0" max="2" step="0.01" value="0"><b>deg/s</b></div></label>
+                <label class="number-field"><span data-i18n="random_seed">隨機種子</span><div><input id="input-seed" type="number" min="0" max="999999" step="1" value="42"><b>#</b></div></label>
+              </div>
+              <div class="info-callout"><b data-i18n="model_scope">模型範圍</b><p data-i18n="model_scope_copy">這是用來解釋 P、I、D 差異的一軸 Roll 教學模型，不是正式競賽的六自由度分數。</p></div>
+            </section>
+
+            <section class="config-pane" data-config-pane="limits">
+              <label class="toggle-field lock-toggle"><span><b data-i18n="lock_limits">鎖定競賽預設限制</b><small data-i18n="lock_limits_help">避免 Demo 中意外改掉基準</small></span><input id="toggle-lock-limits" type="checkbox" checked><i></i></label>
+              <div class="limit-block"><header><b>TVC</b><small data-i18n="reference_only">本 Roll Demo 僅顯示參考</small></header><div class="two-fields"><label class="number-field"><span data-i18n="max_gimbal">最大偏轉</span><div><input id="input-tvc-limit" type="number" min="1" max="45" step="0.5" value="15" disabled><b>deg</b></div></label><label class="number-field"><span data-i18n="gimbal_rate">變化速度</span><div><input id="input-tvc-rate" type="number" min="1" max="360" step="1" value="60" disabled><b>deg/s</b></div></label></div></div>
+              <div class="limit-block"><header><b>Roll</b><small data-i18n="used_by_demo">本 Demo 實際使用</small></header><div class="two-fields"><label class="number-field"><span data-i18n="max_roll_torque">最大力矩</span><div><input id="input-torque-limit" type="number" min="1" max="50" step="0.5" value="10" disabled><b>N·m</b></div></label><label class="number-field"><span data-i18n="roll_slew">力矩變化率</span><div><input id="input-torque-rate" type="number" min="1" max="200" step="1" value="20" disabled><b>N·m/s</b></div></label></div><label class="number-field full-field"><span data-i18n="actuator_lag">致動器一階延遲</span><div><input id="input-actuator-lag" type="number" min="0" max="1" step="0.01" value="0"><b>s</b></div></label></div>
+              <div class="limit-summary"><span><strong id="summary-tvc">±15°</strong><small>TVC</small></span><span><strong id="summary-tvc-rate">60°/s</strong><small data-i18n="slew_rate">變化率</small></span><span><strong id="summary-roll">±10 N·m</strong><small>Roll</small></span><span><strong id="summary-roll-rate">20 N·m/s</strong><small data-i18n="slew_rate">變化率</small></span></div>
+            </section>
+
+            <section class="config-pane" data-config-pane="presets">
+              <div class="preset-grid">
+                <button type="button" class="preset-card" data-demo-preset="P"><span>P</span><div><b data-i18n="preset_p_title">P：留下固定偏差</b><small>Kp 25 · Ki 0 · Kd 0</small></div></button>
+                <button type="button" class="preset-card" data-demo-preset="PI"><span>PI</span><div><b data-i18n="preset_pi_title">PI：消除偏差但過衝</b><small>Kp 25 · Ki 8 · Kd 0</small></div></button>
+                <button type="button" class="preset-card" data-demo-preset="PID"><span>PID</span><div><b data-i18n="preset_pid_title">PID：D 提前煞車</b><small>Kp 25 · Ki 8 · Kd 6</small></div></button>
+                <button type="button" class="preset-card warning" data-demo-preset="HIGH_P"><span>P↑</span><div><b data-i18n="preset_highp_title">P 太大：快速但震盪</b><small>Kp 55 · Ki 0 · Kd 0</small></div></button>
+                <button type="button" class="preset-card warning" data-demo-preset="WINDUP"><span>I↑</span><div><b data-i18n="preset_windup_title">積分飽和：卡在上限</b><small>Ki 16 · Anti-windup Off</small></div></button>
+                <button type="button" class="preset-card warning" data-demo-preset="NOISY_D"><span>D~</span><div><b data-i18n="preset_noisyd_title">D 對雜訊敏感</b><small>Kd 8 · Noise 0.8°/s</small></div></button>
+              </div>
+              <div class="backup-links"><b data-i18n="backup_video">現場備援影片</b><a href="./assets/pi-backup.mp4" download>PI MP4</a><a href="./assets/pid-backup.mp4" download>PID MP4</a></div>
+            </section>
+          </div>
+
+          <footer class="config-footer">
+            <button id="btn-reset-config" class="secondary-button" type="button" data-i18n="reset_config">恢復預設</button>
+            <button id="btn-export-config" class="secondary-button" type="button" data-i18n="export_config">匯出 JSON</button>
+            <button id="btn-import-config" class="secondary-button" type="button" data-i18n="import_config">匯入 JSON</button>
+            <button id="btn-apply" class="primary-button apply-button" type="button" data-i18n="apply_run">套用並執行</button>
+          </footer>
+        </aside>
+      </main>
+
+      <footer class="app-footer">
+        <div class="timeline-controls"><button id="btn-step-back" class="square-button tiny" type="button" aria-label="Step backward">◀</button><input id="timeline" type="range" min="0" max="1500" value="0"><button id="btn-step-forward" class="square-button tiny" type="button" aria-label="Step forward">▶</button></div>
+        <span><b id="time-current">0.00 s</b> / <span id="time-total">15.00 s</span></span>
+        <span class="footer-divider"></span>
+        <span><span data-i18n="status">狀態</span>：<b id="status-text" class="status-normal">Normal</b></span>
+        <span class="footer-spacer"></span>
+        <span data-i18n="official_notice">Teaching model · not an official competition score</span>
+      </footer>
+    </div>
+  </div>
+
+  <input id="config-file" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

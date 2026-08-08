@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Balloon Popping Challenge PID workshop demo guide" />
+  <title>Demo Guide · Balloon Popping Control Lab</title>
+  <link rel="stylesheet" href="./assets/app.css" />
+</head>
+<body data-page="guide">
+  <div class="screen-stage">
+    <div class="app-frame">
+      <header class="app-header">
+        <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M25 4c8 4 13 12 13 21l-8 8H18l-8-8C10 16 16 8 25 4Z" fill="currentColor"/><circle cx="24" cy="18" r="5" fill="#0f1419"/><path d="m16 31-6 8 10-3m12-5 6 8-10-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 36h8l-4 8-4-8Z" fill="#f4b860"/></svg></span><span class="brand-copy"><b>Balloon Popping Control Lab</b><small data-i18n="brand_subtitle">PI / PID 火箭控制示範工作台</small></span></a>
+        <nav class="top-nav" aria-label="Main navigation"><a class="nav-link" href="./index.html" data-i18n="nav_lab">控制實驗室</a><a class="nav-link" href="./compare.html" data-i18n="nav_compare">PI / PID 比較</a><a class="nav-link is-active" href="./guide.html" data-i18n="nav_guide">Demo 指南</a></nav>
+        <div class="header-actions"><span class="connection-chip"><i></i><span data-i18n="offline_ready">離線可用</span></span><button id="btn-language" class="small-button" type="button">EN</button><button id="btn-fullscreen" class="square-button" type="button" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      </header>
+
+      <main class="guide-page">
+        <section class="guide-script">
+          <header class="page-titlebar guide-title"><div><small>PRESENTATION RUNBOOK</small><h1 data-i18n="guide_title">現場 Demo 操作腳本</h1><p data-i18n="guide_copy">先用 PI 建立問題，再只加入 D；最後用同步比較頁收斂重點。</p></div><a class="primary-button link-button" href="./index.html" data-i18n="open_lab">開啟控制實驗室</a></header>
+          <ol class="demo-steps">
+            <li><span>01</span><div><b data-i18n="step1_title">先跑 PI</b><p data-i18n="step1_copy">按 PI → 播放。指出 I 能把固定偏差消除，但角度會越過 0°。</p><code>Kp = 25 · Ki = 8 · Kd = 0</code></div></li>
+            <li><span>02</span><div><b data-i18n="step2_title">只加入 D</b><p data-i18n="step2_copy">切到 PID；Kp、Ki、側風與限制完全不變，只讓 Kd = 6。</p><code>Kp = 25 · Ki = 8 · Kd = 6</code></div></li>
+            <li><span>03</span><div><b data-i18n="step3_title">看兩種證據</b><p data-i18n="step3_copy">動畫看火箭的動態直覺；角度曲線看越過量與安定時間。</p><code>PI overshoot → PID damping</code></div></li>
+            <li><span>04</span><div><b data-i18n="step4_title">用比較頁收尾</b><p data-i18n="step4_copy">同步播放 PI 與 PID，講出一句話：D 不是推得更大，而是更早知道何時該收手。</p><a href="./compare.html" data-i18n="open_compare">開啟同步比較</a></div></li>
+          </ol>
+          <div class="speaker-line"><b data-i18n="speaker_line_title">台上可直接說</b><blockquote data-i18n="speaker_line">P 看現在，I 記過去，D 看趨勢。I 把長期偏差消掉；D 則在火箭還沒越過目標以前，從角速度看出它接近得太快，因此提早煞車。</blockquote></div>
+        </section>
+
+        <aside class="guide-side">
+          <section class="shortcut-card"><header><small>KEYBOARD</small><b data-i18n="shortcuts">快捷鍵</b></header><div class="shortcut-grid"><span><kbd>Space</kbd><b data-i18n="play_pause">播放／暫停</b></span><span><kbd>R</kbd><b data-i18n="restart">重新開始</b></span><span><kbd>1</kbd><b>P</b></span><span><kbd>2</kbd><b>PI</b></span><span><kbd>3</kbd><b>PID</b></span><span><kbd>F</kbd><b data-i18n="fullscreen">全螢幕</b></span></div></section>
+          <section class="backup-card"><header><small>FALLBACK</small><b data-i18n="backup_title">備援錄影</b></header><p data-i18n="backup_copy">現場互動為主；瀏覽器或環境出問題時，直接播放下列內建 MP4。</p><div class="video-pair"><article><video controls preload="metadata" poster=""><source src="./assets/pi-backup.mp4" type="video/mp4"></video><footer><b>PI</b><a href="./assets/pi-backup.mp4" download data-i18n="download">下載</a></footer></article><article><video controls preload="metadata" poster=""><source src="./assets/pid-backup.mp4" type="video/mp4"></video><footer><b>PID</b><a href="./assets/pid-backup.mp4" download data-i18n="download">下載</a></footer></article></div></section>
+          <section class="limit-note"><header><small>COMPETITION ACTION LIMITS</small><b data-i18n="limits_title">Demo 中顯示的限制</b></header><div><span><strong>±15°</strong><small>TVC</small></span><span><strong>60°/s</strong><small data-i18n="slew_rate">變化率</small></span><span><strong>±10 N·m</strong><small>Roll</small></span><span><strong>20 N·m/s</strong><small data-i18n="slew_rate">變化率</small></span></div><p data-i18n="limits_note">TVC 是角度；Roll 是力矩，兩者不能用同一組單位解讀。</p></section>
+        </aside>
+      </main>
+
+      <footer class="app-footer"><span data-i18n="guide_footer">建議流程：Live Demo → 同步比較 → 備援影片只在需要時使用</span><span class="footer-spacer"></span><span data-i18n="official_notice">Teaching model · not an official competition score</span></footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

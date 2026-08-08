@@ -1,0 +1,23 @@
+{
+  "dt": 0.01,
+  "duration": 15,
+  "targetAngleDeg": 0,
+  "initialAngleDeg": 12,
+  "disturbanceTorque": 2,
+  "disturbanceStart": 0.5,
+  "inertia": 2,
+  "passiveDamping": 2,
+  "gyroNoiseDegS": 0,
+  "randomSeed": 42,
+  "derivativeFilterTau": 0.05,
+  "integralLimit": 3,
+  "antiWindup": true,
+  "tvcLimitDeg": 15,
+  "tvcRateDegS": 60,
+  "torqueLimit": 10,
+  "torqueRateNmS": 20,
+  "actuatorLagTau": 0,
+  "lockLimits": true,
+  "gains": { "kp": 25, "ki": 8, "kd": 6 },
+  "mode": "PID"
+}
