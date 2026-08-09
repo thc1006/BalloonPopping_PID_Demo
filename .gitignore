@@ -6,6 +6,9 @@
 /render-*.png
 /real-rocket-*.png
 /icon-check.png
+/traj-*.png
+/digikey-*.png
+/explain-*.png
 
 # Local Claude Code settings
 .claude/settings.local.json

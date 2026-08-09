@@ -170,6 +170,50 @@ canvas { display: block; }
 .pid-note b { display: inline-block; margin-right: .35rem; }
 .c-p, .c-i, .c-d { color: var(--text); }
 
+/* ── Explainers (D 4-phase + steady-state error) ────────── */
+.explain { padding: .7rem .85rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.explain > summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--accent-hover); list-style: none; }
+.explain > summary::-webkit-details-marker { display: none; }
+.explain > summary::before { content: "▸ "; }
+.explain[open] > summary::before { content: "▾ "; }
+.explain-body { margin-top: .7rem; display: flex; flex-direction: column; gap: .6rem; }
+.explain-lead { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+.explain-key { font-size: .8rem; line-height: 1.55; color: var(--text); padding: .55rem .65rem; background: var(--panel-3); border-left: 3px solid var(--accent); border-radius: 6px; }
+
+.dphase { width: 100%; height: auto; display: block; }
+.dphase .zone { fill: rgba(255,255,255,.015); }
+.dphase .zone.z2, .dphase .zone.z4 { fill: rgba(74,149,255,.07); }
+.dphase .axis { stroke: rgba(159,176,198,.55); stroke-width: 1; stroke-dasharray: 4 4; }
+.dphase .wave { stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; }
+.dphase .zt { fill: var(--muted); font: 700 12px var(--mono); text-anchor: middle; }
+.dphase .zaxis { fill: var(--dim); font: 10px var(--mono); text-anchor: end; }
+
+.phase-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.phase-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .15rem .5rem; padding: .45rem .55rem; background: var(--panel-3); border: 1px solid var(--border-soft); border-radius: 7px; }
+.phase-list b { font-size: .78rem; }
+.phase-list small { grid-column: 1 / -1; font-size: .72rem; color: var(--muted); line-height: 1.4; }
+.signs { display: inline-flex; gap: .3rem; }
+.signs i { font: 700 .72rem var(--mono); font-style: normal; padding: .12rem .38rem; border-radius: 5px; background: rgba(159,176,198,.14); color: var(--text); }
+.signs i.flip { background: rgba(74,149,255,.2); color: var(--accent-hover); }
+
+.ss-formula { text-align: center; padding: .5rem; background: var(--panel-3); border: 1px solid var(--border-soft); border-radius: 7px; font: 700 .85rem var(--mono); }
+.ss-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.ss-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: .72rem; padding: .32rem .5rem; border-bottom: 1px solid var(--border); }
+.ss-table td { padding: .32rem .5rem; border-bottom: 1px solid var(--border-soft); font-family: var(--mono); }
+.ss-table th:first-child, .ss-table td:first-child { width: 4rem; }
+.ss-table tr:last-child td { color: var(--accent-hover); }
+
+.loop-svg { width: 100%; height: auto; display: block; }
+.loop-svg text { font-family: var(--font); }
+.loop-svg .box { fill: var(--panel-3); stroke: var(--border); stroke-width: 1; }
+.loop-svg .node { fill: var(--panel-3); stroke: var(--accent); stroke-width: 1.5; }
+.loop-svg .lbl { fill: var(--text); font-size: 11px; font-weight: 600; text-anchor: middle; }
+.loop-svg .lbl-sm { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+.loop-svg .formula { fill: var(--accent-hover); font-family: var(--mono); font-size: 10px; text-anchor: middle; }
+.loop-svg .flow { stroke: #7c8ba1; stroke-width: 1.4; fill: none; }
+.loop-svg .fb { stroke: rgba(74,149,255,.6); stroke-width: 1.4; fill: none; stroke-dasharray: 4 3; }
+.loop-svg .fb-lbl { fill: var(--accent-hover); }
+
 /* ── Transport (footer) ─────────────────────────────────── */
 .transport { display: flex; align-items: center; gap: .8rem; padding: .5rem clamp(.7rem, 2vw, 1.2rem); background: rgba(13,18,25,.9); border-top: 1px solid var(--border); flex-wrap: wrap; }
 .play-button { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 750; cursor: pointer; transition: background .15s, transform .1s; }

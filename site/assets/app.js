@@ -145,14 +145,27 @@ const I18N = {
     scn_initial: "初始", scn_wind: "側風", scn_target: "目標",
     cg_result: "本次結果", metric_final: "最終誤差", metric_overshoot: "越過目標", metric_settle: "安定時間", not_settled: "未回到目標",
     advanced: "進階參數", adv_initial: "初始角度", adv_wind: "側風力矩", adv_inertia: "轉動慣量", adv_damping: "被動阻尼", adv_noise: "Gyro 雜訊", adv_antiwindup: "積分抗飽和",
-    note_title: "P · I · D 各做什麼？", note_p_t: "P 看現在", note_p_c: "偏差一小力氣就小，遇到側風會卡在半路回不去。",
-    note_i_t: "I 記過去", note_i_c: "累積偏差補回來、回到 0°，但可能衝過頭。", note_d_t: "D 看趨勢", note_d_c: "接近太快先煞車，壓下過衝與震盪。",
+    exp_d_title: "為什麼加了 D 就不震盪？",
+    exp_d_lead: "把一次來回擺盪切成 4 段。D 出的力 = −Kd × 角速度，永遠跟移動方向相反。",
+    exp_d_p1: "① 往上衝 · 離開目標", exp_d_e1: "P、D 同號 → 一起用力把外衝煞住",
+    exp_d_p2: "② 往回降 · 接近目標", exp_d_e2: "D 反向 → 提前收力，才不會衝過頭",
+    exp_d_p3: "③ 往下衝 · 離開目標", exp_d_e3: "P、D 同號 → 一起用力把外衝煞住",
+    exp_d_p4: "④ 往回升 · 接近目標", exp_d_e4: "D 反向 → 提前收力，才不會衝過頭",
+    exp_d_key: "接近目標時（②④）D 和 P 反向踩煞車 → 不過衝；離開目標時（①③）D 幫 P → 更快拉回。只有 P 沒有 D，就像彈簧一直來回停不下來。",
+    exp_ss_title: "穩態誤差：為什麼只有 P 回不到 0°？",
+    exp_ss_lead: "P 的力矩 = Kp × 誤差。側風一直推 +2 N·m，火箭要停住就得有 −2 的反向力矩——所以誤差不可能是 0：",
+    exp_ss_formula: "誤差 = 側風 ÷ Kp = 2 ÷ Kp", exp_ss_col: "會停在幾度", exp_ss_inf: "0°（辦不到）",
+    exp_ss_key: "Kp 再大也只是變小、永遠不到 0。I 的角色，就是把這個 −2 用「累積誤差」慢慢補上，讓誤差真正歸零。",
+    loop_title: "控制迴路：PID 怎麼運作",
+    loop_lead: "誤差 = 設定點 − 感測器回授。控制器把誤差換成力矩去轉火箭，再量一次、再修正——不停循環。",
+    loop_setpoint: "設定點 0°", loop_ctrl: "PID 控制器", loop_plant: "火箭（受控體）", loop_sensor: "Roll 感測器", loop_output: "Roll 角度", loop_fb: "回授",
+    ss_short: "穩態誤差",
     play: "播放", pause: "暫停", restart: "重播", status: "狀態", st_normal: "正常", st_saturated: "力矩飽和", loop: "循環", reset_done: "已恢復預設值。",
     verdict_P: "只有 P：偏差一小力氣就小，卡在 +4.6° 回不到目標。",
     verdict_PD: "PD：D 讓它不亂晃，但少了 I，一樣卡在 +4.6°。",
     verdict_PI: "PI：I 補回目標、回到 0°，但會先衝過頭。",
     verdict_PID: "PID：又快又穩，剛好停在 0°。",
-    scene_target: "目標", scene_wind: "側風",
+    scene_target: "目標", scene_wind: "側風", scene_track: "目標航道",
   },
   en: {
     brand_title: "Roll Control Lab", brand_sub: "Rocket flies on; only the controller changes",
@@ -165,14 +178,27 @@ const I18N = {
     scn_initial: "Start", scn_wind: "Wind", scn_target: "Target",
     cg_result: "This run", metric_final: "Final error", metric_overshoot: "Overshoot", metric_settle: "Settling time", not_settled: "Never reached",
     advanced: "Advanced", adv_initial: "Initial angle", adv_wind: "Wind torque", adv_inertia: "Inertia", adv_damping: "Damping", adv_noise: "Gyro noise", adv_antiwindup: "Anti-windup",
-    note_title: "What does P · I · D each do?", note_p_t: "P — present", note_p_c: "A small error means small force; under wind it stalls short of the target.",
-    note_i_t: "I — past", note_i_c: "Accumulates the error and returns to 0°, but may overshoot.", note_d_t: "D — trend", note_d_c: "Brakes early when approaching fast, damping overshoot.",
+    exp_d_title: "Why does adding D stop the oscillation?",
+    exp_d_lead: "Split one full swing into 4 phases. D's force = −Kd × angular rate — always opposite to the motion.",
+    exp_d_p1: "① Swinging up · leaving target", exp_d_e1: "P & D same sign → brake the outward swing together",
+    exp_d_p2: "② Falling back · nearing target", exp_d_e2: "D flips → eases off early, no overshoot",
+    exp_d_p3: "③ Swinging down · leaving target", exp_d_e3: "P & D same sign → brake the outward swing together",
+    exp_d_p4: "④ Rising back · nearing target", exp_d_e4: "D flips → eases off early, no overshoot",
+    exp_d_key: "Nearing the target (②④) D opposes P and brakes → no overshoot; leaving it (①③) D reinforces P → pulled back faster. P without D is a spring that keeps swinging.",
+    exp_ss_title: "Steady-state error: why can't P alone reach 0°?",
+    exp_ss_lead: "P's torque = Kp × error. The wind pushes +2 N·m constantly, so holding still needs −2 of counter-torque — the error can never be 0:",
+    exp_ss_formula: "error = wind ÷ Kp = 2 ÷ Kp", exp_ss_col: "settles at", exp_ss_inf: "0° (impossible)",
+    exp_ss_key: "Bigger Kp only shrinks it, never zero. I's job is to supply that −2 by accumulating the error, driving it truly to zero.",
+    loop_title: "Control loop: how PID works",
+    loop_lead: "error = setpoint − feedback. The controller turns the error into torque to roll the rocket, measures again, and corrects — a continuous loop.",
+    loop_setpoint: "Setpoint 0°", loop_ctrl: "PID controller", loop_plant: "Rocket (plant)", loop_sensor: "Roll sensor", loop_output: "Roll angle", loop_fb: "feedback",
+    ss_short: "SS error",
     play: "Play", pause: "Pause", restart: "Replay", status: "Status", st_normal: "Normal", st_saturated: "Torque saturated", loop: "Loop", reset_done: "Reset to defaults.",
     verdict_P: "P only: small error, small force — stuck at +4.6°, never reaches target.",
     verdict_PD: "PD: D stops the wobble, but without I it still sticks at +4.6°.",
     verdict_PI: "PI: I recovers to 0°, but overshoots first.",
     verdict_PID: "PID: fast and steady, stops right at 0°.",
-    scene_target: "target", scene_wind: "wind",
+    scene_target: "target", scene_wind: "wind", scene_track: "target track",
   },
 };
 let lang = storageGet("bpc-pid-lang", "zh-TW");
@@ -206,77 +232,115 @@ function prep(canvas) {
 }
 
 /* ── scene: rocket flying forward ────────────────────────── */
+// lateral drift the roll causes: a tilted rocket slides sideways off its track.
+function computeLateral(result) {
+  const a = result.angle, dt = result.config.dt, n = a.length;
+  const lat = new Float64Array(n);
+  for (let k = 1; k < n; k += 1) lat[k] = lat[k - 1] + Math.sin(a[k]) * dt;
+  result.lateral = lat;
+  return result;
+}
+
 function drawScene(canvas, result, index, opts = {}) {
   const pr = prep(canvas); if (!pr) return;
   const { ctx, w, h } = pr;
-  const i = clamp(index, 0, result.time.length - 1);
+  const len = result.time.length;
+  const i = clamp(index, 0, len - 1);
   const rollRad = result.angle[i];
-  const mode = opts.mode || "PID";
   const reduced = prefersReducedMotion;
   const c = result.config;
-  const move = reduced ? 0 : (opts.clock || 0);
+  const clk = opts.clock || 0;
+  const lat = result.lateral;
 
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0, "#0a0f18"); bg.addColorStop(0.55, "#0e1a29"); bg.addColorStop(1, "#122236");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-  // star streaks moving down = forward flight
+  // fixed starfield — the world stays put so the rocket's motion reads clearly
   const rs = mulberry32(101);
-  for (let k = 0; k < 74; k += 1) {
-    const x = rs() * w, sp = 0.3 + rs() * 1.5, len = 2 + sp * 7;
-    const y = ((rs() * h + move * 62 * sp) % (h + len));
-    ctx.strokeStyle = `rgba(184,208,240,${0.05 + sp * 0.09})`; ctx.lineWidth = sp > 1 ? 1.4 : 1;
-    ctx.beginPath(); ctx.moveTo(x, y - len); ctx.lineTo(x, y); ctx.stroke();
+  for (let k = 0; k < 70; k += 1) {
+    const x = rs() * w, y = rs() * h * 0.92, a = 0.06 + rs() * 0.12, s = rs() > 0.85 ? 2 : 1.3;
+    ctx.fillStyle = `rgba(184,208,240,${a})`; ctx.fillRect(x, y, s, s);
   }
 
-  drawFloor(ctx, w, h, move);
-  drawBalloons(ctx, w, h, move, c.randomSeed);
+  // flight frame: Y = altitude (playback progress), X = lateral drift from the roll
+  const trackX = w * 0.5, groundY = h * 0.82, botY = h * 0.66, topY = h * 0.24;
+  const yOf = (p) => botY - p * (botY - topY);
+  const xOf = (v) => trackX + clamp((v || 0) * (w * 0.30), -w * 0.42, w * 0.42);
+  const rx = xOf(lat ? lat[i] : 0), ry = yOf(i / (len - 1));
 
-  const cx = w * 0.42, cy = h * 0.5, reach = h * 0.5;
-  const shown = clamp(rollRad * 2.8, -degToRad(42), degToRad(42)); // visual exaggeration; number stays true
-  drawReference(ctx, cx, cy, reach, shown, mode);
-  drawWind(ctx, cx, cy, reach, c, result.time[i]);
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(shown); drawRocket(ctx, reach / 165, opts.clock || 0, reduced); ctx.restore();
+  drawGround(ctx, w, h, groundY);
+
+  // intended track: fly straight up (roll 0° → no drift)
+  ctx.save();
+  ctx.strokeStyle = "rgba(159,176,198,.45)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(trackX, groundY); ctx.lineTo(trackX, topY - 8); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(159,176,198,.82)"; ctx.font = `600 11px ${FONT}`; ctx.textAlign = "center";
+  ctx.fillText(t("scene_track"), trackX, topY - 14);
+  ctx.restore();
+
+  drawBalloons(ctx, w, topY, groundY, c.randomSeed);
+
+  // flight path so far
+  if (lat) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(92,160,255,.8)"; ctx.lineWidth = 2.4; ctx.lineJoin = "round";
+    ctx.beginPath();
+    const stride = Math.max(1, Math.floor(len / 260));
+    for (let k = 0; k <= i; k += stride) { const x = xOf(lat[k]), y = yOf(k / (len - 1)); if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.lineTo(rx, ry); ctx.stroke();
+    ctx.restore();
+  }
+
+  const reach = h * 0.30;
+  const shown = clamp(rollRad * 2.8, -degToRad(42), degToRad(42)); // visual exaggeration; the number stays true
+  drawRollArc(ctx, rx, ry, reach, shown);
+  drawWind(ctx, rx, ry, reach, c, result.time[i]);
+  ctx.save(); ctx.translate(rx, ry); ctx.rotate(shown); drawRocket(ctx, reach / 152, clk, reduced); ctx.restore();
 }
 
-function drawFloor(ctx, w, h, move) {
+function drawGround(ctx, w, h, groundY) {
   ctx.save();
-  const horizon = h * 0.84, vpx = w * 0.42;
-  ctx.strokeStyle = "rgba(74,120,170,.26)"; ctx.lineWidth = 1;
-  for (let k = -8; k <= 8; k += 1) { ctx.beginPath(); ctx.moveTo(vpx + k * (w * 0.15), h); ctx.lineTo(vpx + k * (w * 0.02), horizon); ctx.stroke(); }
-  for (let j = 0; j < 16; j += 1) {
-    const p = ((j + (move * 0.8) % 1) / 16);
-    const y = horizon + p * p * (h - horizon);
-    if (y <= horizon || y > h) continue;
-    ctx.globalAlpha = 0.5 * (1 - p * 0.4); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-  }
+  ctx.strokeStyle = "rgba(74,120,170,.34)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(w, groundY); ctx.stroke();
+  ctx.globalAlpha = 0.42;
+  const vpx = w * 0.5;
+  for (let k = -6; k <= 6; k += 1) { const gx = vpx + k * (w / 12); ctx.beginPath(); ctx.moveTo(gx, groundY); ctx.lineTo(vpx + (gx - vpx) * 2.4, h); ctx.stroke(); }
+  for (let j = 1; j <= 4; j += 1) { const y = groundY + (j / 4) * (j / 4) * (h - groundY); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   ctx.restore();
 }
-function drawBalloons(ctx, w, h, move, seed) {
+
+function drawBalloon(ctx, x, y, r, col) {
+  ctx.globalAlpha = 0.62; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.ellipse(x, y, r * 0.9, r, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.85; ctx.fillStyle = "rgba(255,255,255,.6)";
+  ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.4; ctx.strokeStyle = "rgba(220,225,240,.6)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, y + r); ctx.quadraticCurveTo(x + 4, y + r + 9, x, y + r + 15); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawBalloons(ctx, w, topY, groundY, seed) {
   const rand = mulberry32((seed >>> 0) + 9); ctx.save();
-  for (let k = 0; k < 12; k += 1) {
-    const x = w * (0.08 + rand() * 0.84), sp = 0.7 + rand() * 0.9, span = h * 1.15;
-    const y = ((rand() * span + move * 74 * sp) % span) - h * 0.08;
-    const r = 7 + rand() * 8, hue = rand();
-    if (y < -r || y > h + r) continue;
+  for (let k = 0; k < 10; k += 1) {
+    const x = w * (0.12 + rand() * 0.76);
+    const y = topY + rand() * (groundY - topY - 20);
+    const r = 7 + rand() * 7, hue = rand();
     const col = hue < 0.5 ? "#d946ef" : hue < 0.82 ? "#eef3fb" : "#7a8698";
-    ctx.globalAlpha = 0.6; ctx.fillStyle = col;
-    ctx.beginPath(); ctx.ellipse(x, y, r * 0.9, r, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.85; ctx.fillStyle = "rgba(255,255,255,.6)";
-    ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.4; ctx.strokeStyle = "rgba(220,225,240,.6)"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x, y + r); ctx.quadraticCurveTo(x + 4, y + r + 9, x, y + r + 16); ctx.stroke();
+    drawBalloon(ctx, x, y, r, col);
   }
   ctx.restore();
 }
-function drawReference(ctx, cx, cy, reach, shownRad, mode) {
-  const L = reach * 0.7, col = "#4a95ff";
+
+function drawRollArc(ctx, rx, ry, reach, shown) {
+  const L = reach * 0.66;
   ctx.save();
-  ctx.strokeStyle = "rgba(159,176,198,.6)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - L - 12); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = "rgba(190,205,225,.95)"; ctx.font = `600 12px ${FONT}`; ctx.textAlign = "center";
-  ctx.fillText(`0° · ${t("scene_target")}`, cx, cy - L - 20);
-  if (Math.abs(shownRad) > 0.01) { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, L * 0.5, -Math.PI / 2, -Math.PI / 2 + shownRad, shownRad < 0); ctx.stroke(); }
+  ctx.strokeStyle = "rgba(200,215,235,.5)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry - L - 4); ctx.stroke(); ctx.setLineDash([]);
+  if (Math.abs(shown) > 0.01) {
+    ctx.strokeStyle = "#4a95ff"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(rx, ry, L * 0.42, -Math.PI / 2, -Math.PI / 2 + shown, shown < 0); ctx.stroke();
+  }
   ctx.restore();
 }
 function drawWind(ctx, cx, cy, reach, c, time) {
@@ -345,6 +409,14 @@ function drawChart(canvas, series, opts) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  if (opts.ssMark) {
+    const xr = m.l + pw - 6, y0 = Y(0), y1 = Y(opts.ssMark.value);
+    ctx.strokeStyle = "#f4b860"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(xr, y0); ctx.lineTo(xr, y1);
+    ctx.moveTo(xr - 4, y0); ctx.lineTo(xr + 3, y0); ctx.moveTo(xr - 4, y1); ctx.lineTo(xr + 3, y1); ctx.stroke();
+    ctx.fillStyle = "#f4b860"; ctx.font = `600 10px ${MONO}`; ctx.textAlign = "right";
+    ctx.fillText(opts.ssMark.label, xr - 7, (y0 + y1) / 2 + 3);
+  }
   if (opts.index != null && opts.marker) {
     const vals = opts.marker.values, ii = clamp(opts.index, 0, vals.length - 1), x = X(ii, vals.length);
     ctx.strokeStyle = "#f4b860"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
@@ -369,7 +441,7 @@ function initDashboard() {
   let gains = { ...GAINS.PID };
   let extra = { initialAngleDeg: 12, inertia: 2, passiveDamping: 2, gyroNoiseDegS: 0, antiWindup: true };
   let presetSims = {}, activeSim = null;
-  let index = 0, playing = true, speed = 1, loopPlay = false, mode = "PID";
+  let index = 0, playing = true, speed = 1, loopPlay = true, mode = "PID";
 
   const buildCfg = (g) => normalizedConfig({ ...DEFAULT_CONFIG, ...extra, disturbanceTorque: scenarioD, gains: g });
   const rebuildPresets = () => MODES.forEach((mo) => (presetSims[mo] = simulate(buildCfg(GAINS[mo]))));
@@ -378,7 +450,9 @@ function initDashboard() {
   function drawChartNow() {
     const series = MODES.filter((mo) => mo !== mode).map((mo) => ({ values: presetSims[mo].angleDeg, color: "rgba(159,176,198,.32)", width: 1.4, alpha: 1 }));
     series.push({ values: activeSim.angleDeg, color: "#4a95ff", width: 3, alpha: 1 });
-    drawChart(chart, series, { yMin: -14, yMax: 14, duration: activeSim.config.duration, target: 0, index, marker: { values: activeSim.angleDeg } });
+    const fe = activeSim.metrics.finalError;
+    const ssMark = fe > 0.5 ? { value: activeSim.angleDeg[activeSim.angleDeg.length - 1], label: `${t("ss_short")} ${fe.toFixed(1)}°` } : null;
+    drawChart(chart, series, { yMin: -14, yMax: 14, duration: activeSim.config.duration, target: 0, index, marker: { values: activeSim.angleDeg }, ssMark });
   }
   function updatePlayBtn() {
     $("#btn-play .play-icon").textContent = playing ? "❚❚" : "▶";
@@ -405,7 +479,7 @@ function initDashboard() {
   }
   function recompute({ replay = false, ghosts = false } = {}) {
     if (ghosts) rebuildPresets();
-    mode = modeOf(gains); activeSim = simulate(buildCfg(gains));
+    mode = modeOf(gains); activeSim = computeLateral(simulate(buildCfg(gains)));
     if (replay) { index = 0; playing = true; }
     else index = clamp(index, 0, len() - 1);
     $("#time-total").textContent = activeSim.config.duration.toFixed(1);
@@ -463,11 +537,22 @@ function initDashboard() {
   });
 
   langHooks.push(() => { updateResult(); updatePlayBtn(); $("#status-text").textContent = t($("#status-text").className === "sat" ? "st_saturated" : "st_normal"); });
-  recompute({ ghosts: true }); playing = true; updatePlayBtn();
+  $("#loop-toggle").checked = true; recompute({ ghosts: true }); playing = true; updatePlayBtn();
+}
+
+function drawPhaseSine() {
+  const sine = $("#dphase-sine"); if (!sine) return;
+  let d = "";
+  for (let i = 0; i <= 72; i += 1) {
+    const tt = i / 72, x = 12 + 296 * tt, y = 58 - 34 * Math.sin(tt * 2 * Math.PI);
+    d += (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1) + " ";
+  }
+  sine.setAttribute("d", d.trim());
 }
 
 function init() {
   applyLanguage();
+  drawPhaseSine();
   $("#btn-language")?.addEventListener("click", () => { lang = lang === "zh-TW" ? "en" : "zh-TW"; storageSet("bpc-pid-lang", lang); applyLanguage(); });
   $("#btn-fullscreen")?.addEventListener("click", toggleFullscreen);
   initDashboard();

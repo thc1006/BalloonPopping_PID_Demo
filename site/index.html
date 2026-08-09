@@ -112,13 +112,74 @@
         </div>
       </details>
 
-      <details class="pid-note">
-        <summary data-i18n="note_title">P · I · D 各做什麼？</summary>
-        <ul>
-          <li><b class="c-p" data-i18n="note_p_t">P 看現在</b><span data-i18n="note_p_c">偏差一小力氣就小，遇到側風會卡在半路回不去。</span></li>
-          <li><b class="c-i" data-i18n="note_i_t">I 記過去</b><span data-i18n="note_i_c">累積偏差補回來、回到 0°，但可能衝過頭。</span></li>
-          <li><b class="c-d" data-i18n="note_d_t">D 看趨勢</b><span data-i18n="note_d_c">接近太快先煞車，壓下過衝與震盪。</span></li>
-        </ul>
+      <details class="explain" id="explain-loop">
+        <summary data-i18n="loop_title">控制迴路：PID 怎麼運作</summary>
+        <div class="explain-body">
+          <p class="explain-lead" data-i18n="loop_lead">誤差 = 設定點 − 感測器回授。控制器把誤差換成力矩去轉火箭，再量一次、再修正——不停循環。</p>
+          <svg class="loop-svg" viewBox="0 0 300 250" role="img" aria-label="PID 閉迴路方塊圖">
+            <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="5.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7c8ba1"/></marker></defs>
+            <rect class="box" x="60" y="6" width="120" height="26" rx="6"/>
+            <text class="lbl" x="120" y="23" data-i18n="loop_setpoint">設定點 0°</text>
+            <line class="flow" x1="120" y1="32" x2="120" y2="44" marker-end="url(#ah)"/>
+            <circle class="node" cx="120" cy="56" r="11"/>
+            <text class="lbl" x="120" y="60">⊖</text>
+            <line class="flow" x1="120" y1="67" x2="120" y2="79" marker-end="url(#ah)"/>
+            <rect class="box" x="40" y="80" width="160" height="40" rx="6"/>
+            <text class="lbl" x="120" y="97" data-i18n="loop_ctrl">PID 控制器</text>
+            <text class="formula" x="120" y="113">Kp·e + Ki·∫e + Kd·ė</text>
+            <line class="flow" x1="120" y1="120" x2="120" y2="145" marker-end="url(#ah)"/>
+            <rect class="box" x="55" y="146" width="130" height="28" rx="6"/>
+            <text class="lbl" x="120" y="164" data-i18n="loop_plant">火箭（受控體）</text>
+            <line class="flow" x1="120" y1="174" x2="120" y2="199" marker-end="url(#ah)"/>
+            <text class="lbl-sm" x="127" y="189" text-anchor="start" data-i18n="loop_output">Roll 角度</text>
+            <rect class="box" x="55" y="200" width="130" height="28" rx="6"/>
+            <text class="lbl" x="120" y="218" data-i18n="loop_sensor">Roll 感測器</text>
+            <path class="fb" d="M185,214 H264 V56 H133" marker-end="url(#ah)"/>
+            <text class="lbl-sm fb-lbl" transform="rotate(-90 272 138)" x="272" y="138" data-i18n="loop_fb">回授</text>
+          </svg>
+        </div>
+      </details>
+
+      <details class="explain" id="explain-d">
+        <summary data-i18n="exp_d_title">為什麼加了 D 就不震盪？</summary>
+        <div class="explain-body">
+          <p class="explain-lead" data-i18n="exp_d_lead">把一次來回擺盪切成 4 段。D 出的力 = −Kd × 角速度，永遠跟移動方向相反。</p>
+          <svg class="dphase" viewBox="0 0 320 118" role="img" aria-label="一個週期的角度擺盪，分成四段">
+            <rect class="zone z1" x="12" y="14" width="74" height="86"/>
+            <rect class="zone z2" x="86" y="14" width="74" height="86"/>
+            <rect class="zone z3" x="160" y="14" width="74" height="86"/>
+            <rect class="zone z4" x="234" y="14" width="74" height="86"/>
+            <line class="axis" x1="12" y1="58" x2="308" y2="58"/>
+            <path id="dphase-sine" class="wave" fill="none"/>
+            <text class="zt" x="49" y="27">①</text><text class="zt" x="123" y="27">②</text><text class="zt" x="197" y="27">③</text><text class="zt" x="271" y="27">④</text>
+            <text class="zaxis" x="306" y="53">0°</text>
+          </svg>
+          <ul class="phase-list">
+            <li><b data-i18n="exp_d_p1">① 往上衝 · 離開目標</b><span class="signs"><i>P −</i><i>D −</i></span><small data-i18n="exp_d_e1">P、D 同號 → 一起用力把外衝煞住</small></li>
+            <li><b data-i18n="exp_d_p2">② 往回降 · 接近目標</b><span class="signs"><i>P −</i><i class="flip">D ＋</i></span><small data-i18n="exp_d_e2">D 反向 → 提前收力，才不會衝過頭</small></li>
+            <li><b data-i18n="exp_d_p3">③ 往下衝 · 離開目標</b><span class="signs"><i>P ＋</i><i>D ＋</i></span><small data-i18n="exp_d_e3">P、D 同號 → 一起用力把外衝煞住</small></li>
+            <li><b data-i18n="exp_d_p4">④ 往回升 · 接近目標</b><span class="signs"><i>P ＋</i><i class="flip">D −</i></span><small data-i18n="exp_d_e4">D 反向 → 提前收力，才不會衝過頭</small></li>
+          </ul>
+          <p class="explain-key" data-i18n="exp_d_key">接近目標時（②④）D 和 P 反向踩煞車 → 不過衝；離開目標時（①③）D 幫 P → 更快拉回。只有 P 沒有 D，就像彈簧一直來回停不下來。</p>
+        </div>
+      </details>
+
+      <details class="explain" id="explain-ss">
+        <summary data-i18n="exp_ss_title">穩態誤差：為什麼只有 P 回不到 0°？</summary>
+        <div class="explain-body">
+          <p class="explain-lead" data-i18n="exp_ss_lead">P 的力矩 = Kp × 誤差。側風一直推 +2 N·m，火箭要停住就得有 −2 的反向力矩——所以誤差不可能是 0：</p>
+          <div class="ss-formula" data-i18n="exp_ss_formula">誤差 = 側風 ÷ Kp = 2 ÷ Kp</div>
+          <table class="ss-table">
+            <thead><tr><th>Kp</th><th data-i18n="exp_ss_col">會停在幾度</th></tr></thead>
+            <tbody>
+              <tr><td>25</td><td>4.6°</td></tr>
+              <tr><td>50</td><td>2.3°</td></tr>
+              <tr><td>80</td><td>1.4°</td></tr>
+              <tr><td>∞</td><td data-i18n="exp_ss_inf">0°（辦不到）</td></tr>
+            </tbody>
+          </table>
+          <p class="explain-key" data-i18n="exp_ss_key">Kp 再大也只是變小、永遠不到 0。I 的角色，就是把這個 −2 用「累積誤差」慢慢補上，讓誤差真正歸零。</p>
+        </div>
       </details>
     </aside>
   </main>
